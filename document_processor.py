@@ -13,11 +13,16 @@ import re
 from pathlib import Path
 from typing import Dict, List, Tuple, Any
 import logging
+import platform
 
 logger = logging.getLogger(__name__)
 
-# Configure tesseract (will work in Docker)
-pytesseract.pytesseract.tesseract_cmd = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
+# Configure tesseract executable path cross-platform
+if platform.system() == 'Windows':
+    pytesseract.pytesseract.tesseract_cmd = r'C:\\Program Files\\Tesseract-OCR\\tesseract.exe'
+else:
+    # Default location inside Debian/Ubuntu-based containers
+    pytesseract.pytesseract.tesseract_cmd = '/usr/bin/tesseract'
 
 def clean_text(text):
     """Clean text from various unicode issues"""
