@@ -51,7 +51,7 @@ class RelevanceEngine:
         }
     
     def score_sections(self, sections: List[Dict], persona_profile: Dict, 
-                      job_requirements: Dict) -> List[Dict]:
+                      job_requirements: Dict, custom_weights: Dict = None) -> List[Dict]:
         """Score all sections and return them ranked by relevance"""
         logger.info(f"Scoring {len(sections)} sections...")
         
@@ -60,7 +60,7 @@ class RelevanceEngine:
         for section in sections:
             try:
                 score = self._calculate_comprehensive_score(
-                    section, persona_profile, job_requirements
+                    section, persona_profile, job_requirements, custom_weights
                 )
                 
                 section_with_score = section.copy()
@@ -115,8 +115,21 @@ class RelevanceEngine:
         return subsections[:max_subsections]
     
     def _calculate_comprehensive_score(self, section: Dict, persona_profile: Dict, 
-                                     job_requirements: Dict) -> float:
+                                     job_requirements: Dict, custom_weights: Dict = None) -> float:
         """Calculate comprehensive relevance score"""
+        
+        # Merge and normalize weights
+        weights = self.dimension_weights.copy()
+        if custom_weights:
+            weights.update(custom_weights)
+            
+            # Normalize weights defensively
+            total_weight = sum(weights.values())
+            if total_weight > 0:
+                weights = {k: v / total_weight for k, v in weights.items()}
+            else:
+                # Fallback to defaults if sum is 0
+                weights = self.dimension_weights.copy()
         
         # 1. Semantic similarity (simplified TF-IDF approach)
         semantic_score = self._calculate_semantic_similarity(
@@ -143,11 +156,11 @@ class RelevanceEngine:
         
         # Weighted combination
         total_score = (
-            self.dimension_weights['semantic_similarity'] * semantic_score +
-            self.dimension_weights['keyword_overlap'] * keyword_score +
-            self.dimension_weights['content_type_match'] * content_type_score +
-            self.dimension_weights['expertise_alignment'] * expertise_score +
-            self.dimension_weights['structural_importance'] * structural_score
+            weights['semantic_similarity'] * semantic_score +
+            weights['keyword_overlap'] * keyword_score +
+            weights['content_type_match'] * content_type_score +
+            weights['expertise_alignment'] * expertise_score +
+            weights['structural_importance'] * structural_score
         )
         
         return min(total_score, 1.0)  # Cap at 1.0

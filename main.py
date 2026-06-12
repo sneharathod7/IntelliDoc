@@ -73,7 +73,7 @@ class DocumentIntelligenceSystem:
             'job_to_be_done': "Extract the most relevant sections and insights from the provided documents for comprehensive analysis"
         }
     
-    def process_documents(self, pdf_paths: List[Path], persona: str, job: str) -> Dict[str, Any]:
+    def process_documents(self, pdf_paths: List[Path], persona: str, job: str, scoring_weights: Dict = None) -> Dict[str, Any]:
         """Main processing pipeline"""
         logger.info(f"Processing {len(pdf_paths)} documents for persona: {persona[:50]}...")
         
@@ -108,7 +108,7 @@ class DocumentIntelligenceSystem:
         # Step 3: Score and rank all sections
         logger.info("Computing relevance scores...")
         scored_sections = self.relevance_engine.score_sections(
-            all_sections, persona_profile, job_requirements
+            all_sections, persona_profile, job_requirements, scoring_weights
         )
         
         # Step 4: Select top sections (max 20)
@@ -205,12 +205,15 @@ def main():
         config = system.load_input_config(input_dir)
         persona = config.get('persona', 'Research Analyst')
         job_to_be_done = config.get('job_to_be_done', 'Extract key insights')
+        scoring_weights = config.get('scoring_weights', None)
         
         logger.info(f"Persona: {persona}")
         logger.info(f"Job: {job_to_be_done[:100]}...")
+        if scoring_weights:
+            logger.info(f"Custom scoring weights: {scoring_weights}")
         
         # Process documents
-        result = system.process_documents(pdf_files, persona, job_to_be_done)
+        result = system.process_documents(pdf_files, persona, job_to_be_done, scoring_weights)
         
         # Save output
         output_file = output_dir / "challenge1b_output.json"
