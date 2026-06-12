@@ -178,15 +178,31 @@ Create a `config.json` file in your input directory with the following format:
 ```json
 {
   "persona": "[Persona description]",
-  "job_to_be_done": "[Detailed description of the task]"
+  "job_to_be_done": "[Detailed description of the task]",
+  "scoring_weights": {
+    "semantic_similarity": 0.35,
+    "keyword_overlap": 0.25,
+    "content_type_match": 0.20,
+    "expertise_alignment": 0.15,
+    "structural_importance": 0.05
+  }
 }
 ```
+
+*Note: The `scoring_weights` block is optional. If provided but the weights do not sum to 1.0, they will be normalized proportionally. If omitted or if the sum is 0, defaults will be used.*
 
 Example:
 ```json
 {
   "persona": "Senior Machine Learning Engineer with 5 years of experience in NLP",
-  "job_to_be_done": "Research state-of-the-art transformer architectures for document understanding"
+  "job_to_be_done": "Research state-of-the-art transformer architectures for document understanding",
+  "scoring_weights": {
+    "semantic_similarity": 0.50,
+    "keyword_overlap": 0.30,
+    "content_type_match": 0.10,
+    "expertise_alignment": 0.05,
+    "structural_importance": 0.05
+  }
 }
 ```
 
@@ -552,13 +568,14 @@ The project includes a `.github/workflows/ci.yml` file that runs:
 ### Customization Options
 
 1. **Scoring Weights**:
-   ```python
+   You can customize the relevance engine scoring weights dynamically by adding a `scoring_weights` block to your `config.json` file. If omitted, the default weights are:
+   ```json
    {
-       'semantic_similarity': 0.35,
-       'keyword_overlap': 0.25,
-       'content_type_match': 0.20,
-       'expertise_alignment': 0.15,
-       'structural_importance': 0.05
+       "semantic_similarity": 0.35,
+       "keyword_overlap": 0.25,
+       "content_type_match": 0.20,
+       "expertise_alignment": 0.15,
+       "structural_importance": 0.05
    }
    ```
 
